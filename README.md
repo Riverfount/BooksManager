@@ -56,6 +56,7 @@ Cada versão tem uma release no GitHub, com as notas completas.
 | [`docs/diagramas.md`](docs/diagramas.md) | Diagrama de classes das entidades e seus relacionamentos, com as enumerações e o estado de implementação de cada uma. |
 | [`docs/use-case.md`](docs/use-case.md) | Histórias de usuário com critérios de aceite, organizadas por módulo. |
 | [`docs/implantacao.md`](docs/implantacao.md) | Guia de implantação: a pilha de produção (Nginx com HTTPS, o front-end, a API e o PostgreSQL), o certificado, a atualização e a volta atrás, e o backup automático do banco (`pg_dump`, cópia criptografada para fora do servidor com `rclone`, aviso de falha) com o teste de restauração mensal. |
+| [`docs/plano-implantacao.md`](docs/plano-implantacao.md) | Plano de implantação da versão 1.2.0 para uma biblioteca escolar fictícia: objetivo e escopo, infraestrutura, método (piloto), migração de dados e treinamento, cronograma de D-10 a D+14, riscos e a validação da implantação. |
 
 ---
 
