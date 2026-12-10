@@ -173,6 +173,22 @@ E, com o token de um login, confira que o `Location` das criações vem em `http
 
 Se algo não subir, `docker compose --env-file .env.prod -f compose.prod.yaml logs app` (ou `nginx`, `postgres`) mostra o motivo. Veja também a seção 9.
 
+### 5.1 Medidas de referência
+
+Medidas de uma pilha **ociosa**, recém-subida, com o banco quase vazio (imagens `1.1.0` da API e do front-end, PostgreSQL 17.11, num computador de testes com `DOMAIN=localhost` e certificado autoassinado). Servem para dimensionar o servidor (seção 2); a carga real de uma biblioteca é maior.
+
+| Serviço | Memória em uso | CPU | Imagem |
+|---|---|---|---|
+| `app` (API, Java) | ~950 MiB | 0,4% | 420 MB |
+| `postgres` | ~46 MiB | 0,02% | 454 MB |
+| `nginx` | ~14 MiB | 0% | 62 MB |
+| `web` (front-end) | ~10 MiB | 0% | 54,5 MB |
+
+- A API não tem limite de memória no Compose; a JVM usa até 75% do que o contêiner enxerga. Num servidor de 1 GB, **defina um limite** (ou use um servidor com mais memória), senão a API compete com o banco pelo que sobra.
+- Tempos: a API fica pronta em cerca de 8 segundos depois que o banco está `healthy`, e a pilha toda fica `healthy` em cerca de 30 segundos (24 migrações aplicadas em uma fração de segundo no banco vazio).
+- Nos logs da subida (`docker compose ... logs app --tail 50` e `logs postgres --tail 30`) não deve haver erro. São esperados dois `WARN` do SpringDoc, que dizem que `/v3/api-docs` e `/swagger-ui.html` estão ligados: o Swagger é público de propósito. O PostgreSQL reinicia uma vez na primeira subida (é o `initdb`). Nenhuma senha nem token aparece nos logs.
+- Meça a sua própria pilha com `docker stats --no-stream`, `docker system df` e `df -h`.
+
 ## 6. Atualização e volta atrás
 
 As etiquetas das imagens (`IMAGE_TAG`, a da API, e `WEB_TAG`, a do front-end) são as versões que estão rodando, e voltar atrás é voltar a etiquetas anteriores, **sem reconstruir nada**: cada versão publicada continua no registro. **Faça um backup antes de cada atualização** (seção 7): as migrações do banco só andam para a frente.
